@@ -1,0 +1,30 @@
+name: Build OpenSSL 1.0.2 Windows x64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure and Build OpenSSL
+        shell: cmd
+        run: |
+          perl Configure VC-WIN64A no-asm --prefix=C:\openssl-out
+          ms\do_win64a
+          nmake -f ms\ntdll.mak
+          nmake -f ms\ntdll.mak install
+
+      - name: Upload DLLs and EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: openssl-1.0.2-win64
+          path: C:\openssl-out\
